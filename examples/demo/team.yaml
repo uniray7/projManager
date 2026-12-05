@@ -1,0 +1,28 @@
+# 假資料：6 位成員。capacity 是投入本產品的比例（1.0 = 全職）。
+members:
+  - name: 成員A
+    capacity: 1.0
+    skills: {doris: 3, python: 3, kafka: 1, frontend: 1}
+    growth: [kafka]
+  - name: 成員B
+    capacity: 1.0
+    skills: {doris: 1, python: 3, kafka: 2, frontend: 2}
+    growth: [doris]
+  - name: 成員C
+    capacity: 1.0
+    skills: {doris: 1, python: 2, kafka: 1, frontend: 3}
+    growth: [doris]
+  - name: 成員D
+    capacity: 1.0
+    skills: {doris: 2, python: 2, kafka: 3, frontend: 1}
+    growth: [monitoring]
+  - name: 成員E
+    capacity: 0.5
+    skills: {doris: 2, python: 2, kafka: 1, frontend: 1}
+    growth: []
+    notes: 一半時間支援維運
+  - name: 成員F
+    capacity: 1.0
+    skills: {doris: 1, python: 1, kafka: 1, frontend: 1}
+    growth: [doris, python]
+    notes: 新人

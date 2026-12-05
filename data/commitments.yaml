@@ -1,0 +1,8 @@
+# 承諾清單：所有要花團隊產能的事（主管交代、AM 需求、自己規劃的 roadmap）。
+#
+# ★ 順序就是優先順序：越上面越優先。新需求進來必須插在某個位置，
+#   排在它後面的項目自然往後延（用 /impact 看會延多少）。
+#
+# 進公司環境後，依 Jira 上的 request 用 /commit-add 逐一加入。
+# 欄位說明見 AGENTS.md「資料格式」；範例見 examples/demo/commitments.yaml。
+items: []

@@ -1,0 +1,32 @@
+# 團隊成員。這份資料只用來算產能、輔助分派，不產生個人績效報表。
+#
+# capacity：投入本產品的比例（1.0 = 全職；一半時間做維運就填 0.5）
+# skills：各領域程度，1 = 沒碰過／剛接觸、2 = 能獨立做、3 = 能帶人
+# growth：想往哪裡發展（分派時優先考慮，讓 spike 變成學習機會）
+#
+# TODO：把「成員1–6」換成真實姓名並填 skills。
+members:
+  - name: 成員1
+    capacity: 1.0
+    skills: {doris: 1, nomad: 1, kafka: 1, python: 1, frontend: 1, monitoring: 1}
+    growth: []
+  - name: 成員2
+    capacity: 1.0
+    skills: {doris: 1, nomad: 1, kafka: 1, python: 1, frontend: 1, monitoring: 1}
+    growth: []
+  - name: 成員3
+    capacity: 1.0
+    skills: {doris: 1, nomad: 1, kafka: 1, python: 1, frontend: 1, monitoring: 1}
+    growth: []
+  - name: 成員4
+    capacity: 1.0
+    skills: {doris: 1, nomad: 1, kafka: 1, python: 1, frontend: 1, monitoring: 1}
+    growth: []
+  - name: 成員5
+    capacity: 1.0
+    skills: {doris: 1, nomad: 1, kafka: 1, python: 1, frontend: 1, monitoring: 1}
+    growth: []
+  - name: 成員6
+    capacity: 1.0
+    skills: {doris: 1, nomad: 1, kafka: 1, python: 1, frontend: 1, monitoring: 1}
+    growth: []

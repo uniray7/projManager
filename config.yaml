@@ -1,0 +1,40 @@
+# projManager 設定。數字都是初始假設，跑幾個月後依實際 cycle time 校正。
+
+# 產品文件 repo（DorisDocs）的路徑，相對於本 repo 根目錄
+dorisdocs_path: ../DorisDocs
+
+# 資料目錄；examples/demo 是假資料，可用 --data-dir examples/demo 測試
+data_dir: data
+
+planning:
+  # 每人每週真正能投入專案的比例（扣掉會議、維運、支援、插件）
+  focus_factor: 0.6
+
+  # 規模對應的工作量（人週，預期值）
+  size_effort_weeks:
+    S: 2
+    M: 5
+    L: 10
+    XL: 20
+
+  # 預設同時投入幾人（一個項目不是人越多越快）
+  default_people:
+    S: 1
+    M: 2
+    L: 2
+    XL: 3
+
+  # 悲觀估計的倍數：第一次做的東西用 low
+  confidence_multiplier:
+    high: 1.2
+    medium: 1.5
+    low: 2.0
+
+  # 排程最多往後模擬幾週
+  horizon_weeks: 104
+
+radar:
+  # 列出幾週內到期的 deadline
+  lookahead_weeks: 8
+  # 預計幾週內開工的項目必須有 owner
+  owner_needed_within_weeks: 2
