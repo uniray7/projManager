@@ -82,6 +82,13 @@ boards:
       - {name: Doing, statuses: [In Progress]}
       - {name: Done, statuses: [Done]}
 
+# 完成的 story 把 PR 和文件留在哪裡（掃描結果的 done_evidence），用來設定 config.yaml 的 ticket_check.story_done
+done_evidence:
+  dev_status: true                            # Jira development 面板有串 git
+  git_hosts: [git.example.internal]
+  doc_hosts: [confluence.example.internal]
+  notes: PR 多半貼在留言；文件用 remote link
+
 search:
   page_size: 200                              # 伺服器實際允許的每頁筆數（server_max_results）
 

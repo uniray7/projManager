@@ -58,3 +58,34 @@ report:
   aging_days: 10
   # 帶這些 label 的 ticket 也算計畫外工作（沒掛 epic 的本來就算）
   unplanned_labels: [unplanned]
+
+# /ticket-check：每天或每週檢查 request、epic、完成的 story
+ticket_check:
+  request:                      # BDPPM 的 request
+    min_description_chars: 80   # 描述少於這個字數就標記
+    require_duedate: true
+    confirmed_statuses: [Confirmed]   # 這些狀態代表已跟 PM 確認，應該要有 epic 了（以 /jira-scan 結果為準）
+    checklist:                  # AI 判斷「有沒有寫清楚」的標準
+      - 為什麼要做：背景、要解決的問題
+      - 要交付什麼：範圍
+      - 什麼時候要，以及為什麼是這個時間
+      - 怎樣算完成：驗收方式
+      - 給誰用：使用者或部門
+  epic:                         # BDPBase 的 epic
+    min_description_chars: 80
+    require_duedate: false
+    require_request_link: true  # 要用 is fulfilled by 連回 request
+    require_stories_when_in_progress: true
+    checklist:
+      - 目標：要解決 request 的什麼問題
+      - 範圍：做什麼、不做什麼
+      - 驗收條件
+      - 預計完成時間
+  story_done:                   # 標記 done 的 story
+    # 在描述、留言、remote link 中找這些網址，或 Jira 的 development 面板有 PR，就算有留 PR
+    pr_url_patterns: ["/pull/", "/pull-requests/", "/merge_requests/", "/merge-requests/", "/commit/", "/commits/", "/+/"]
+    # 找到這些網址，或票上有附件，就算有留文件
+    doc_url_patterns: ["confluence", "/wiki/", "/display/", "/pages/", "sharepoint", "docs.", ".md", ".pdf", ".docx"]
+    attachments_count_as_doc: true
+    use_dev_status: true        # 查 Jira 的 development 面板（有串 git 的話）
+    exempt_labels: [no-pr]      # 不需要 PR 的 story（會議、調查）加這個 label 就不檢查

@@ -1,0 +1,424 @@
+{
+ "epic_field": "customfield_10008",
+ "requests": [
+  {
+   "key": "BDPPM-31",
+   "id": "31",
+   "fields": {
+    "summary": "部門甲要開通 OLAP workspace",
+    "description": "h3. 背景\n部門乙目前用 Oracle 跑每日營運報表，license 明年 3 月到期，需要在到期前搬到 Doris。\nh3. 需求\n用 managed 模式開一個 workspace，先搬 5 張日報表。\nh3. 期限\n2027/3/31 前上線（Oracle license 到期）。\nh3. 驗收\n5 張日報表在 Doris 上的結果與 Oracle 一致，查詢時間不超過 10 秒。\nh3. 使用者\n部門乙報表組，約 15 人。",
+    "status": {
+     "name": "In Dev",
+     "statusCategory": {
+      "key": "indeterminate"
+     }
+    },
+    "duedate": "2027-01-15",
+    "created": "2026-10-20T10:00:00.000+0800",
+    "issuetype": {
+     "name": "Request"
+    },
+    "labels": [],
+    "issuelinks": [
+     {
+      "type": {
+       "name": "Fulfillment",
+       "inward": "is fulfilled by",
+       "outward": "fulfills"
+      },
+      "inwardIssue": {
+       "key": "BDPBase-11"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "BDPPM-38",
+   "id": "38",
+   "fields": {
+    "summary": "部門乙 managed 試點上線",
+    "description": "h3. 背景\n部門乙目前用 Oracle 跑每日營運報表，license 明年 3 月到期，需要在到期前搬到 Doris。\nh3. 需求\n用 managed 模式開一個 workspace，先搬 5 張日報表。\nh3. 期限\n2027/3/31 前上線（Oracle license 到期）。\nh3. 驗收\n5 張日報表在 Doris 上的結果與 Oracle 一致，查詢時間不超過 10 秒。\nh3. 使用者\n部門乙報表組，約 15 人。",
+    "status": {
+     "name": "Confirmed",
+     "statusCategory": {
+      "key": "indeterminate"
+     }
+    },
+    "duedate": "2027-05-31",
+    "created": "2026-11-20T10:00:00.000+0800",
+    "issuetype": {
+     "name": "Request"
+    },
+    "labels": [],
+    "issuelinks": []
+   }
+  },
+  {
+   "key": "BDPPM-42",
+   "id": "42",
+   "fields": {
+    "summary": "部門戊想把 HBase 報表搬到 Doris",
+    "description": "如題，HBase 報表要搬，請評估。",
+    "status": {
+     "name": "Open",
+     "statusCategory": {
+      "key": "new"
+     }
+    },
+    "duedate": null,
+    "created": "2026-11-10T10:00:00.000+0800",
+    "issuetype": {
+     "name": "Request"
+    },
+    "labels": [],
+    "issuelinks": []
+   }
+  },
+  {
+   "key": "BDPPM-45",
+   "id": "45",
+   "fields": {
+    "summary": "查詢逾時的告警通知改寄群組信箱",
+    "description": "目前查詢逾時告警只寄給個人信箱，人員異動時常漏收。希望改寄到部門群組信箱 olap-alert 群組。希望 12 月底前完成，因為 1 月有人員調動。完成後請在測試環境觸發一次告警，確認群組信箱收到。",
+    "status": {
+     "name": "Open",
+     "statusCategory": {
+      "key": "new"
+     }
+    },
+    "duedate": "2026-12-31",
+    "created": "2026-12-02T10:00:00.000+0800",
+    "issuetype": {
+     "name": "Request"
+    },
+    "labels": [],
+    "issuelinks": []
+   }
+  }
+ ],
+ "epics": [
+  {
+   "key": "BDPBase-11",
+   "id": "11",
+   "fields": {
+    "summary": "部門甲開通 workspace",
+    "description": "目標：完成部門甲 workspace 開通（BDPPM-31）。範圍：建立 raw／curated database、resource group、初始 schema；不含 service account 自助申請。驗收條件：部門甲能用 MySQL protocol 連線並查詢初始表。預計 12/19 完成。",
+    "status": {
+     "name": "In Progress",
+     "statusCategory": {
+      "key": "indeterminate"
+     }
+    },
+    "duedate": null,
+    "created": "2026-11-01T10:00:00.000+0800",
+    "issuetype": {
+     "name": "Epic"
+    },
+    "labels": [],
+    "issuelinks": [
+     {
+      "type": {
+       "name": "Fulfillment",
+       "inward": "is fulfilled by",
+       "outward": "fulfills"
+      },
+      "outwardIssue": {
+       "key": "BDPPM-31"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "BDPBase-15",
+   "id": "15",
+   "fields": {
+    "summary": "Kafka topic 自助申請",
+    "description": "讓使用者可以自己申請 Kafka topic，減少平台人工處理。會做申請表單和審核流程，之後再看要不要接 Web Console。",
+    "status": {
+     "name": "In Progress",
+     "statusCategory": {
+      "key": "indeterminate"
+     }
+    },
+    "duedate": null,
+    "created": "2026-11-01T10:00:00.000+0800",
+    "issuetype": {
+     "name": "Epic"
+    },
+    "labels": [],
+    "issuelinks": [
+     {
+      "type": {
+       "name": "Fulfillment",
+       "inward": "is fulfilled by",
+       "outward": "fulfills"
+      },
+      "outwardIssue": {
+       "key": "BDPPM-36"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "BDPBase-12",
+   "id": "12",
+   "fields": {
+    "summary": "Service account 申請（平台代操作版）",
+    "description": "目標：上線前由平台人員代 owner 申請 service account。範圍：grant／revoke 腳本、權限上限檢查、稽核紀錄；不含 owner 自助。驗收條件：平台人員能在 5 分鐘內完成一個 service account 的建立與授權，並留下稽核紀錄。預計 1 月初完成。",
+    "status": {
+     "name": "In Progress",
+     "statusCategory": {
+      "key": "indeterminate"
+     }
+    },
+    "duedate": null,
+    "created": "2026-11-01T10:00:00.000+0800",
+    "issuetype": {
+     "name": "Epic"
+    },
+    "labels": [],
+    "issuelinks": []
+   }
+  },
+  {
+   "key": "BDPBase-20",
+   "id": "20",
+   "fields": {
+    "summary": "效能調校",
+    "description": "調效能",
+    "status": {
+     "name": "In Progress",
+     "statusCategory": {
+      "key": "indeterminate"
+     }
+    },
+    "duedate": null,
+    "created": "2026-11-01T10:00:00.000+0800",
+    "issuetype": {
+     "name": "Epic"
+    },
+    "labels": [],
+    "issuelinks": []
+   }
+  }
+ ],
+ "story_counts": {
+  "BDPBase-11": 18,
+  "BDPBase-15": 3,
+  "BDPBase-12": 11,
+  "BDPBase-20": 0
+ },
+ "done_stories": [
+  {
+   "key": "BDPBase-160",
+   "id": "160",
+   "fields": {
+    "summary": "Service account：grant／revoke 腳本",
+    "description": "",
+    "status": {
+     "name": "Done",
+     "statusCategory": {
+      "key": "done"
+     }
+    },
+    "duedate": null,
+    "created": "2026-11-25T10:00:00.000+0800",
+    "issuetype": {
+     "name": "Story"
+    },
+    "labels": [],
+    "issuelinks": [],
+    "customfield_10008": "BDPBase-12",
+    "resolutiondate": "2026-12-04T17:00:00.000+0800",
+    "comment": {
+     "comments": [
+      {
+       "body": "PR: https://git.example.internal/projects/BDP/repos/platform/pull-requests/321"
+      }
+     ]
+    },
+    "attachment": []
+   }
+  },
+  {
+   "key": "BDPBase-161",
+   "id": "161",
+   "fields": {
+    "summary": "部門甲 workspace：交付使用說明",
+    "description": "",
+    "status": {
+     "name": "Done",
+     "statusCategory": {
+      "key": "done"
+     }
+    },
+    "duedate": null,
+    "created": "2026-11-25T10:00:00.000+0800",
+    "issuetype": {
+     "name": "Story"
+    },
+    "labels": [],
+    "issuelinks": [],
+    "customfield_10008": "BDPBase-11",
+    "resolutiondate": "2026-12-04T17:00:00.000+0800",
+    "comment": {
+     "comments": []
+    },
+    "attachment": []
+   }
+  },
+  {
+   "key": "BDPBase-162",
+   "id": "162",
+   "fields": {
+    "summary": "部門甲 workspace：建立 raw database",
+    "description": "建好了",
+    "status": {
+     "name": "Done",
+     "statusCategory": {
+      "key": "done"
+     }
+    },
+    "duedate": null,
+    "created": "2026-11-25T10:00:00.000+0800",
+    "issuetype": {
+     "name": "Story"
+    },
+    "labels": [],
+    "issuelinks": [],
+    "customfield_10008": "BDPBase-11",
+    "resolutiondate": "2026-12-05T17:00:00.000+0800",
+    "comment": {
+     "comments": []
+    },
+    "attachment": []
+   }
+  },
+  {
+   "key": "BDPBase-163",
+   "id": "163",
+   "fields": {
+    "summary": "與 Tool Team 開會對齊 API",
+    "description": "",
+    "status": {
+     "name": "Done",
+     "statusCategory": {
+      "key": "done"
+     }
+    },
+    "duedate": null,
+    "created": "2026-11-25T10:00:00.000+0800",
+    "issuetype": {
+     "name": "Story"
+    },
+    "labels": [
+     "no-pr"
+    ],
+    "issuelinks": [],
+    "customfield_10008": "BDPBase-12",
+    "resolutiondate": "2026-12-05T17:00:00.000+0800",
+    "comment": {
+     "comments": []
+    },
+    "attachment": []
+   }
+  },
+  {
+   "key": "BDPBase-164",
+   "id": "164",
+   "fields": {
+    "summary": "Service account：稽核紀錄",
+    "description": "",
+    "status": {
+     "name": "Done",
+     "statusCategory": {
+      "key": "done"
+     }
+    },
+    "duedate": null,
+    "created": "2026-11-25T10:00:00.000+0800",
+    "issuetype": {
+     "name": "Story"
+    },
+    "labels": [],
+    "issuelinks": [],
+    "customfield_10008": "BDPBase-12",
+    "resolutiondate": "2026-12-05T17:00:00.000+0800",
+    "comment": {
+     "comments": []
+    },
+    "attachment": []
+   }
+  },
+  {
+   "key": "BDPBase-165",
+   "id": "165",
+   "fields": {
+    "summary": "處理 FE 記憶體告警",
+    "description": "重啟 FE，調整 heap",
+    "status": {
+     "name": "Done",
+     "statusCategory": {
+      "key": "done"
+     }
+    },
+    "duedate": null,
+    "created": "2026-11-25T10:00:00.000+0800",
+    "issuetype": {
+     "name": "Story"
+    },
+    "labels": [],
+    "issuelinks": [],
+    "customfield_10008": null,
+    "resolutiondate": "2026-12-06T17:00:00.000+0800",
+    "comment": {
+     "comments": []
+    },
+    "attachment": []
+   }
+  },
+  {
+   "key": "BDPBase-150",
+   "id": "150",
+   "fields": {
+    "summary": "上週完成的 story",
+    "description": "",
+    "status": {
+     "name": "Done",
+     "statusCategory": {
+      "key": "done"
+     }
+    },
+    "duedate": null,
+    "created": "2026-11-25T10:00:00.000+0800",
+    "issuetype": {
+     "name": "Story"
+    },
+    "labels": [],
+    "issuelinks": [],
+    "customfield_10008": "BDPBase-11",
+    "resolutiondate": "2026-11-25T17:00:00.000+0800",
+    "comment": {
+     "comments": []
+    },
+    "attachment": []
+   }
+  }
+ ],
+ "remotelinks": {
+  "BDPBase-161": [
+   {
+    "object": {
+     "url": "https://confluence.example.internal/display/BDP/workspace-guide",
+     "title": "使用說明"
+    }
+   }
+  ]
+ },
+ "dev_status": {
+  "BDPBase-164": 1
+ }
+}

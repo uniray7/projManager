@@ -4,6 +4,7 @@ __pycache__/
 venv/
 .DS_Store
 examples/demo/reports/
+examples/demo/checks/
 
 # 瀏覽器設定檔含 Jira 的 session cookie，絕對不能進 git
 .browser-profile/
@@ -11,3 +12,7 @@ examples/demo/reports/
 opencode.json
 # token 等祕密
 .env
+# Python Playwright 的瀏覽器設定檔（session 模式），含 Jira cookie
+.browser-profile-cli/
+# ticket 檢查的原始資料含 ticket 描述全文
+data/checks/raw/

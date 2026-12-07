@@ -208,7 +208,57 @@ async () => {
     }
   }
 
-  // 9. CSV 匯出（API 不能用時的備案）：只確認頁面存在
+  // 9. 完成的 story 把 PR 和文件留在哪裡（給 /ticket-check 設定偵測規則）
+  //    只統計網址的主機名稱與類型，不記錄網址本身與內容
+  const doneJql = `project = "${PROJECT}" AND issuetype != Epic AND statusCategory = Done ORDER BY updated DESC`;
+  const done = await get(`/rest/api/2/search?jql=${encodeURIComponent(doneJql)}&maxResults=30&fields=description,comment,attachment`);
+  if (done.status === 200 && (done.body.issues || []).length) {
+    const URL_RE = /https?:\/\/[^\s|\]\[<>"'(){}]+/g;
+    const PR = /\/pull\/|\/pull-requests\/|\/merge_requests\/|\/merge-requests\/|\/commits?\/|\/\+\//i;
+    const hosts = {}, remoteHosts = {};
+    let withUrl = 0, withPrUrl = 0, withAttachment = 0, withRemote = 0, devOk = null, withDevPr = 0;
+    const list = done.body.issues;
+    for (const i of list) {
+      const f = i.fields;
+      const text = [f.description || ""].concat(((f.comment || {}).comments || []).map(c => c.body || "")).join("\n");
+      const urls = text.match(URL_RE) || [];
+      if (urls.length) withUrl++;
+      if (urls.some(u => PR.test(u))) withPrUrl++;
+      for (const u of urls) { try { const h = new URL(u).host; hosts[h] = (hosts[h] || 0) + 1; } catch (e) {} }
+      if ((f.attachment || []).length) withAttachment++;
+    }
+    for (const i of list.slice(0, 15)) {
+      const rl = await get(`/rest/api/2/issue/${i.key}/remotelink`);
+      if (rl.status === 200 && rl.body.length) {
+        withRemote++;
+        for (const r of rl.body) {
+          try { const h = new URL(r.object.url).host; remoteHosts[h] = (remoteHosts[h] || 0) + 1; } catch (e) {}
+        }
+      }
+      if (devOk !== false) {
+        const ds = await get(`/rest/dev-status/1.0/issue/summary?issueId=${i.id}`);
+        devOk = ds.status === 200;
+        if (devOk) {
+          const n = (((ds.body.summary || {}).pullrequest || {}).overall || {}).count || 0;
+          if (n > 0) withDevPr++;
+        }
+      }
+    }
+    const n = list.length, m = Math.min(15, n);
+    out.done_evidence = {
+      sampled: n,
+      pct_with_url_in_text: Math.round(100 * withUrl / n),
+      pct_with_pr_url_in_text: Math.round(100 * withPrUrl / n),
+      pct_with_attachment: Math.round(100 * withAttachment / n),
+      url_hosts: top(hosts, 15),
+      remote_link: { sampled: m, pct_with_remote_link: Math.round(100 * withRemote / m), hosts: top(remoteHosts, 10) },
+      dev_status: devOk ? { available: true, pct_with_pr: Math.round(100 * withDevPr / m) } : { available: false },
+    };
+  } else {
+    out.done_evidence = { error: done.status };
+  }
+
+  // 10. CSV 匯出（API 不能用時的備案）：只確認頁面存在
   const csv = await fetch(`${base}/sr/jira.issueviews:searchrequest-csv-current-fields/temp/SearchRequest.csv?jqlQuery=${encodeURIComponent(`project = "${PROJECT}"`)}&tempMax=1`,
     { credentials: "same-origin", method: "GET" }).then(r => r.status).catch(() => 0);
   out.access.csv_export_status = csv;

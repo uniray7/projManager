@@ -77,6 +77,10 @@ request 與 epic 用 issue link 連結：request **is fulfilled by** epic（從 
 - BDPBase 的 `pct_with_epic`（或 `pct_with_parent`）：story 掛 epic 的比例。太低的話，報表的承諾進度會不準。
 - BDPPM 的 `by_status`：有多少 request 還在開著。
 
+再看 BDPBase 的 `done_evidence`（完成的 story 把 PR 和文件留在哪裡）：
+- `dev_status.available`：Jira 的 development 面板有沒有串 git。
+- `url_hosts`、`remote_link.hosts`：git 與文件系統的主機名稱。對照 `config.yaml` 的 `ticket_check.story_done` 的 `pr_url_patterns`、`doc_url_patterns`，不符合的話建議修改。
+
 再依結果挑相關的問，例如：
 - `pct_started_derivable` 很低：成員通常會把 ticket 拖到「進行中」嗎，還是直接從待辦拖到完成？
 - `done_with_resolutiondate` 有很多完成卻沒有 resolution date：workflow 沒設 resolution，完成時間要改從 changelog 取得。
@@ -96,7 +100,7 @@ request 與 epic 用 issue link 連結：request **is fulfilled by** epic（從 
 
 ### 7. 寫設定與報告
 
-1. 依 `profile-template.yaml` 寫 `jira/profile.yaml`。
+1. 依 `profile-template.yaml` 寫 `jira/profile.yaml`。若 BDPPM 的「已確認」狀態名稱，或 PR／文件的網址規則跟 `config.yaml` 的 `ticket_check` 不同，一併提出修改（先給 diff）。
 2. 寫 `jira/scan-report.md`，給使用者自己看，內容包括：
    - **現況**：版本、存取方式、狀態流程、看板欄位、近 6 個月每月新增量、label／epic／due date 的使用率、cycle time 中位數。
    - **對報表的影響**：哪些指標算得出來，哪些算不出來、為什麼。

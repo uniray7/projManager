@@ -10,6 +10,7 @@
 3. 沒有基準時程，什麼都是急件 → **roadmap** 跟主管對齊
 4. 承諾散落各處 → **commit-add** 一交代就記下來
 5. 讓團隊與管理層看到做了什麼 → **report** 週報／雙週報 HTML（之後延伸到月報、季報、年報）
+6. request／epic 沒寫清楚、story 沒留 PR → **ticket-check** 每天或每週檢查
 
 ## 原則
 
@@ -39,6 +40,7 @@
 | `/report` | 週報／雙週報 HTML | `.claude/skills/report/SKILL.md` |
 | `/jira-scan` | 唯讀掃描公司 Jira 現況，產生 `jira/profile.yaml` 與 `/jira` skill | `.claude/skills/jira-scan/SKILL.md` |
 | `/jira` | 操作公司 Jira（由 `/jira-scan` 產生，掃描前不存在） | `.claude/skills/jira/SKILL.md` |
+| `/ticket-check` | 每天或每週檢查：request、epic 有沒有寫清楚；story done 前有沒有留 PR 或文件 | `.claude/skills/ticket-check/SKILL.md` |
 
 工具不支援 skill 自動載入時，使用者輸入上述指令，就直接讀對應的 `SKILL.md` 照著做。
 
@@ -53,6 +55,9 @@ python scripts/pm.py next-id               # 下一個 commitment ID
 # 共用參數：--data-dir examples/demo（用假資料測試）、--today YYYY-MM-DD、--json
 python scripts/report.py metrics [--week 2026-W49] [--span 2]   # 週報指標 JSON
 python scripts/report.py render  [--week 2026-W49] [--span 2]   # 產生 HTML
+python scripts/ticket_check.py collect [--since 1d|7d]          # ticket 檢查：抓 Jira、規則檢查
+python scripts/ticket_check.py report                           # 合併 AI 判讀，產生 data/checks/<日期>.md
+python scripts/jira_client.py check|login                       # 測試 Jira 連線；session 模式登入
 python -m unittest discover -s tests       # 測試
 ```
 
@@ -163,6 +168,6 @@ AI 依 `report.py metrics` 撰寫、使用者確認；欄位：`summary`、`high
 
 ## Phase 規劃
 
-- **Phase 1（現在）**：承諾清單、排程模擬、radar、impact、roadmap；**Jira 現況掃描**（`/jira-scan`，唯讀，用瀏覽器 MCP），產生 `jira/profile.yaml` 與專屬的 `/jira` skill。
+- **Phase 1（現在）**：承諾清單、排程模擬、radar、impact、roadmap；**Jira 現況掃描**（`/jira-scan`，唯讀，用瀏覽器 MCP），產生 `jira/profile.yaml` 與專屬的 `/jira` skill；**ticket 檢查**（`/ticket-check`，用 `scripts/jira_client.py` 連 Jira，支援 PAT 與 session）。
 - **Phase 2**：週報／雙週報 HTML（完成：`scripts/report.py`、`templates/`，圖表為原生 SVG，不依賴外部套件、離線可看）；月報／季報／年報；Jira 快照（`scripts/fetch_jira.py`，輸出上方的快照格式）。
 - **Phase 3**：從 ticket 草稿建立 Jira ticket（使用者確認後才建）。

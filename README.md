@@ -14,6 +14,7 @@
 | 承諾散落各處 | `/commit-add`：主管或 PM 一交代就記下來 |
 | 團隊與管理層看不到做了什麼 | `/report`：週報／雙週報，單一 HTML 檔、離線可看 |
 | 不清楚 Jira 能怎麼接、團隊實際怎麼用 | `/jira-scan`：唯讀掃描，產生設定、現況報告與 `/jira` skill |
+| request、epic 沒寫清楚；story done 了卻沒留 PR | `/ticket-check`：每天或每週檢查，列出要補的地方 |
 
 ## 開始使用
 
@@ -28,6 +29,9 @@ python scripts/pm.py --data-dir examples/demo --today 2026-12-07 impact \
   --title "緊急報表匯出" --size M --confidence low --deadline 2027-01-31 --at 1
 python scripts/report.py render --data-dir examples/demo --week 2026-W49 --today 2026-12-07
 # → examples/demo/reports/weekly-2026-W49.html
+python scripts/ticket_check.py collect --fixture examples/demo/jira_fixture.json \
+  --data-dir examples/demo --since 2026-12-01 --today 2026-12-07
+# → 列出需要 AI 判讀的 ticket；判讀後再跑 report
 ```
 
 進公司環境後要做的事：
@@ -42,6 +46,7 @@ python scripts/report.py render --data-dir examples/demo --week 2026-W49 --today
 |----------|--------|
 | 主管或 PM 交代事情時 | `/commit-add` |
 | 有人要插急件時 | 先說「我 24 小時內回覆影響評估」，再跑 `/impact` |
+| 每天 | `/ticket-check`（只看前一天完成的 story，與新的或改過的 request／epic） |
 | 每週一 | `/radar`，再 `/report` 出上週的週報 |
 | 每季，或優先順序大改時 | `/roadmap` |
 
@@ -57,11 +62,14 @@ data/
   snapshots/           Jira 快照（每期一份，累積歷史）
   narratives/          報表敘述（AI 撰寫、使用者確認）
   reports/             產出的 HTML 報表
+  checks/              /ticket-check 的報告（raw/ 含 ticket 描述，不進 git）
 briefs/                /impact 與 /roadmap 產出的簡報
 jira/                  /jira-scan 的產出（profile.yaml、現況報告）
 opencode.example.json  OpenCode 的瀏覽器 MCP 設定範例
 scripts/pm.py          排程模擬、radar、impact
 scripts/report.py      週報指標與 HTML
+scripts/ticket_check.py ticket 檢查
+scripts/jira_client.py Jira 連線（PAT／session，只讀）
 templates/             報表模板、樣式、圖表程式
 .claude/skills/        workflow（/jira 由 /jira-scan 產生）
 examples/demo/         假資料
