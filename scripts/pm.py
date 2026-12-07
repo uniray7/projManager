@@ -63,8 +63,19 @@ def to_date(value: Any) -> dt.date | None:
     return dt.date.fromisoformat(str(value))
 
 
-def load_all(data_dir: Path) -> tuple[dict, list[dict], dict]:
+def load_config() -> dict:
+    """讀 config.yaml；report.jira_base_url 沒填時，用 jira/profile.yaml 的 base_url。"""
     config = load_yaml(ROOT / "config.yaml")
+    rcfg = config.setdefault("report", {}) or {}
+    config["report"] = rcfg
+    profile = ROOT / "jira" / "profile.yaml"
+    if not rcfg.get("jira_base_url") and profile.exists():
+        rcfg["jira_base_url"] = (load_yaml(profile) or {}).get("base_url") or ""
+    return config
+
+
+def load_all(data_dir: Path) -> tuple[dict, list[dict], dict]:
+    config = load_config()
     items = load_yaml(data_dir / "commitments.yaml").get("items") or []
     team = load_yaml(data_dir / "team.yaml")
     return config, items, team
@@ -78,6 +89,8 @@ def validate(items: list[dict], team: dict, config: dict) -> tuple[list[str], li
     sizes = set(config["planning"]["size_effort_weeks"])
     ids = [it.get("id") for it in items]
     seen: set[str] = set()
+    if sum(float(m.get("capacity", 0) or 0) for m in (team.get("members") or [])) <= 0:
+        warnings.append("team.yaml 沒有成員或產能總和為 0，所有項目都會排不進")
     for i, it in enumerate(items, 1):
         where = f"#{i} {it.get('id') or '(無 id)'}"
         for key in ("id", "title", "size", "confidence", "status"):
@@ -511,6 +524,11 @@ def main(argv: list[str] | None = None) -> int:
         }
         if args.people:
             new["people"] = args.people
+        ids = {it["id"] for it in items}
+        for flag, ref in (("--before", args.before), ("--after", args.after), ("--depends-on", args.depends_on)):
+            if ref and ref not in ids:
+                print(f"{flag} 指定的 {ref} 不在承諾清單裡", file=sys.stderr)
+                return 1
         result = impact(items, team, planning, today, new, args.at, args.before, args.after)
         print(to_json(result) if args.json else "", end="")
         if not args.json:

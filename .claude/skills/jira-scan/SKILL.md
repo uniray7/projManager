@@ -100,7 +100,7 @@ request 與 epic 用 issue link 連結：request **is fulfilled by** epic（從 
 
 ### 7. 寫設定與報告
 
-1. 依 `profile-template.yaml` 寫 `jira/profile.yaml`。若 BDPPM 的「已確認」狀態名稱，或 PR／文件的網址規則跟 `config.yaml` 的 `ticket_check` 不同，一併提出修改（先給 diff）。
+1. 依 `profile-template.yaml` 寫 `jira/profile.yaml`。`scripts/` 的程式會讀 `base_url`、`access`、`story_epic_link.field`、`epic_type_names`、`started_source`、`resolved_source`、`search.page_size`，這幾個一定要依掃描結果填對。若 BDPPM 的「已確認」狀態名稱，或 PR／文件的網址規則跟 `config.yaml` 的 `ticket_check` 不同，一併提出修改（先給 diff）。
 2. 寫 `jira/scan-report.md`，給使用者自己看，內容包括：
    - **現況**：版本、存取方式、狀態流程、看板欄位、近 6 個月每月新增量、label／epic／due date 的使用率、cycle time 中位數。
    - **對報表的影響**：哪些指標算得出來，哪些算不出來、為什麼。
@@ -117,4 +117,4 @@ request 與 epic 用 issue link 連結：request **is fulfilled by** epic（從 
 1. **先給使用者看 diff，確認後才存檔或 commit**。
 2. 提醒使用者：
    - Jira 設定改變（新的狀態、欄位、project）後要重跑 `/jira-scan`。
-   - 下一步是依 `access.mode` 寫 `scripts/fetch_jira.py`，輸出 AGENTS.md「Jira 快照格式」，接上 `/report`。
+   - 下一步：`python scripts/jira_client.py check` 確認連線，再跑 `python scripts/fetch_jira.py` 抓快照、`/report` 出週報。`fetch_jira.py` 與 `/ticket-check` 只支援 `pat`、`session`；選了 `csv`／`ui` 的話，要另外討論怎麼產生快照。

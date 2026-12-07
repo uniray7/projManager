@@ -44,6 +44,8 @@ class JiraSource:
         link = profile.get("story_epic_link") or {}
         self.epic_field = link.get("field") or (profile.get("fields") or {}).get("epic_link") or "parent"
         self.resolved_source = profile.get("resolved_source", "resolutiondate")
+        names = profile.get("epic_type_names") or ["Epic"]
+        self.epic_types = "(" + ", ".join(f'"{n}"' for n in names) + ")"
         self.base_fields = ["summary", "description", "status", "duedate", "created", "updated",
                             "issuelinks", "labels", "issuetype"]
         self._dev_status_ok = True
@@ -53,7 +55,7 @@ class JiraSource:
         return list(self.c.search(jql, self.base_fields))
 
     def open_epics(self) -> list[dict]:
-        jql = f'project = "{self.team_project}" AND issuetype = Epic AND statusCategory != Done ORDER BY created ASC'
+        jql = f'project = "{self.team_project}" AND issuetype in {self.epic_types} AND statusCategory != Done ORDER BY created ASC'
         return list(self.c.search(jql, self.base_fields))
 
     def story_count(self, epic_key: str) -> int:
@@ -68,7 +70,7 @@ class JiraSource:
             when = f'status CHANGED AFTER "{since.isoformat()}"'
         else:
             when = f'resolved >= "{since.isoformat()}"'
-        jql = (f'project = "{self.team_project}" AND issuetype != Epic AND statusCategory = Done '
+        jql = (f'project = "{self.team_project}" AND issuetype not in {self.epic_types} AND statusCategory = Done '
                f'AND {when} ORDER BY resolved ASC')
         fields = self.base_fields + ["comment", "attachment", "resolutiondate", "parent"]
         if self.epic_field != "parent":
@@ -389,7 +391,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--today")
     args = parser.parse_args(argv)
 
-    config = pm.load_yaml(ROOT / "config.yaml")
+    config = pm.load_config()
     data_dir = Path(args.data_dir) if args.data_dir else ROOT / config.get("data_dir", "data")
     today = pm.to_date(args.today) or dt.date.today()
     cache = load_cache(data_dir)

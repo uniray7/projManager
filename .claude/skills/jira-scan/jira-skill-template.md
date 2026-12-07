@@ -68,7 +68,7 @@ PM 在 BDPPM 開 request（PM board）
 
 ## 抓快照（給 /report）
 
-執行 `python scripts/fetch_jira.py`，輸出 `data/snapshots/<YYYY-Www>.json`，格式見 AGENTS.md「Jira 快照格式」。快照要包含：BDPBase 的 epic 與 story（近 6 個月有更新的＋所有未完成的）、BDPPM 的 request（所有未完成的＋近 6 個月完成的），以及每張的 `epic` 與 `links`（只放 is fulfilled by／fulfills 的連結）。<尚未實作時：依 profile 的 access.mode 撰寫這支程式。>
+執行 `python scripts/fetch_jira.py`，輸出 `data/snapshots/<YYYY-Www>.json`，格式見 AGENTS.md「Jira 快照格式」。程式會抓 BDPBase 與 BDPPM 所有未完成的 ticket，以及最近（`history_weeks` + 2 週）有更新的，每張帶 `epic` 與 `links`（只放 is fulfilled by／fulfills 的連結）；不含 sub-task、assignee、描述。
 
 ## 從 request 建立承諾（給 /commit-add）
 

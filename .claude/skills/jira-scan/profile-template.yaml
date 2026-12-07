@@ -44,6 +44,7 @@ story_epic_link:
 
 issue_types:
   team: [Epic, Story, Task, Bug]
+epic_type_names: [Epic]                       # 哪些 issue type 名稱算 epic（中文介面可能是「史詩」）
   request: [Request]
 
 # 狀態 → 快照的 status_category（todo／in_progress／done）

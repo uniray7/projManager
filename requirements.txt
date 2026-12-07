@@ -1,2 +1,4 @@
 pyyaml>=6.0.2
 jinja2>=3.1.6
+# 選用：jira/profile.yaml 的 access.mode 為 session 時才需要（使用已安裝的 Chrome）
+# playwright>=1.49

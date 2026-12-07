@@ -4,6 +4,8 @@
 
 使用者原本是 IC，現在同時擔任產品的 **PM 與 tech lead**，帶 6 位成員，用 Kanban 運作。產品是公司內部的 OLAP 平台（Apache Doris），產品文件在另一個 repo：DorisDocs（路徑見 `config.yaml` 的 `dorisdocs_path`）。
 
+**第一次在公司環境使用**：照 [ONBOARDING.md](ONBOARDING.md) 一步步導入，進度記在該文件最後的「進度」表。使用者說要導入、或進度表還沒填完時，從第一個沒完成的步驟接著做。
+
 這個 repo 要解決的問題：
 1. 交付前一週才發現來不及 → **radar** 提早預警
 2. 急件進來時沒說出哪些項目會延期，主管以為還塞得下 → **impact** 讓取捨被看見
@@ -58,6 +60,7 @@ python scripts/report.py render  [--week 2026-W49] [--span 2]   # 產生 HTML
 python scripts/ticket_check.py collect [--since 1d|7d]          # ticket 檢查：抓 Jira、規則檢查
 python scripts/ticket_check.py report                           # 合併 AI 判讀，產生 data/checks/<日期>.md
 python scripts/jira_client.py check|login                       # 測試 Jira 連線；session 模式登入
+python scripts/fetch_jira.py [--days N]                          # 抓 Jira 快照給週報（只讀）
 python -m unittest discover -s tests       # 測試
 ```
 
@@ -116,7 +119,7 @@ python -m unittest discover -s tests       # 測試
 
 ### Jira 快照格式（`data/snapshots/<YYYY-Www>.json`）
 
-Phase 2 的 `scripts/fetch_jira.py` 要輸出這個格式；`report.py` 只認這個格式，不直接碰 Jira。
+`scripts/fetch_jira.py` 輸出這個格式；`report.py` 只認這個格式，不直接碰 Jira。
 
 ```json
 {
@@ -169,5 +172,5 @@ AI 依 `report.py metrics` 撰寫、使用者確認；欄位：`summary`、`high
 ## Phase 規劃
 
 - **Phase 1（現在）**：承諾清單、排程模擬、radar、impact、roadmap；**Jira 現況掃描**（`/jira-scan`，唯讀，用瀏覽器 MCP），產生 `jira/profile.yaml` 與專屬的 `/jira` skill；**ticket 檢查**（`/ticket-check`，用 `scripts/jira_client.py` 連 Jira，支援 PAT 與 session）。
-- **Phase 2**：週報／雙週報 HTML（完成：`scripts/report.py`、`templates/`，圖表為原生 SVG，不依賴外部套件、離線可看）；月報／季報／年報；Jira 快照（`scripts/fetch_jira.py`，輸出上方的快照格式）。
+- **Phase 2**：週報／雙週報 HTML（完成：`scripts/report.py`、`templates/`，圖表為原生 SVG，不依賴外部套件、離線可看）；Jira 快照（完成：`scripts/fetch_jira.py`，支援 `pat`、`session`）；月報／季報／年報。
 - **Phase 3**：從 ticket 草稿建立 Jira ticket（使用者確認後才建）。

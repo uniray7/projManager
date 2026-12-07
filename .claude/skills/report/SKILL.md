@@ -19,7 +19,7 @@ description: 產生週報或雙週報：從 Jira 快照計算團隊層級的指�
 ### 1. 決定期間與快照
 
 - 預設是上一個完整的週；雙週報用 `--span 2`。問使用者要週報還是雙週報（第一次問就好，之後沿用）。
-- 確認 `data/snapshots/` 有該期間結束後抓的快照。沒有的話，請使用者先從 Jira 抓一份（Phase 2 會有 `scripts/fetch_jira.py`；格式見 AGENTS.md「Jira 快照格式」）。快照檔名用抓取當週，例如 `2026-W50.json`。
+- 確認 `data/snapshots/` 有該期間結束後抓的快照。沒有的話執行 `python scripts/fetch_jira.py`（只讀），會輸出 `data/snapshots/<抓取當週>.json`，例如 `2026-W50.json`。連不上 Jira 時依錯誤訊息處理（見 `/ticket-check` 步驟 1）。
 
 ### 2. 讀指標
 

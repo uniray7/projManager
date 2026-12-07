@@ -2,7 +2,7 @@
 
 幫剛從 IC 轉成 PM＋tech lead 的人，維持規劃節奏的工具：記下每個承諾、提早發現來不及、急件進來時讓取捨被看見。
 
-搭配 AI 工具（OpenCode、Claude Code）使用；給 AI 的說明在 [AGENTS.md](AGENTS.md)。
+搭配 AI 工具（OpenCode、Claude Code）使用；給 AI 的說明在 [AGENTS.md](AGENTS.md)。第一次在公司環境使用，請 AI 照 [ONBOARDING.md](ONBOARDING.md) 一步步導入。
 
 ## 解決什麼問題
 
@@ -70,6 +70,7 @@ scripts/pm.py          排程模擬、radar、impact
 scripts/report.py      週報指標與 HTML
 scripts/ticket_check.py ticket 檢查
 scripts/jira_client.py Jira 連線（PAT／session，只讀）
+scripts/fetch_jira.py  抓 Jira 快照給週報
 templates/             報表模板、樣式、圖表程式
 .claude/skills/        workflow（/jira 由 /jira-scan 產生）
 examples/demo/         假資料
@@ -78,5 +79,5 @@ tests/                 單元測試
 
 ## 之後
 
-- Phase 2：月報／季報／年報 HTML、Jira 快照（`scripts/fetch_jira.py`）
+- Phase 2：月報／季報／年報 HTML
 - Phase 3：從草稿建立 Jira ticket
