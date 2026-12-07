@@ -1,6 +1,6 @@
 ---
 name: commit-add
-description: 主管或 AM 交代新事情時，把它記進承諾清單（data/commitments.yaml）：追問缺的欄位、決定優先順序位置，需要插隊時轉到 /impact。當使用者說主管或 AM 交代了什麼、有新需求要記下來，或輸入 /commit-add 時使用。
+description: 主管或 PM 交代新事情時，把它記進承諾清單（data/commitments.yaml）：追問缺的欄位、決定優先順序位置，需要插隊時轉到 /impact。當使用者說主管或 PM 交代了什麼、有新需求要記下來，或輸入 /commit-add 時使用。
 ---
 
 # 記錄新承諾（/commit-add）
@@ -11,13 +11,18 @@ description: 主管或 AM 交代新事情時，把它記進承諾清單（data/c
 
 ### 1. 收集資訊
 
-使用者通常只會丟一句話，例如「AM 甲說部門丙下個月要開 workspace」。依下表補齊，**缺的欄位一次問完**，不要一題一題問：
+使用者通常會給一張 BDPPM request 的編號，或只丟一句話，例如「PM 說部門丙下個月要開 workspace」。
+
+- **給了 request 編號**：用 `/jira` 讀那張 request，帶入標題、期限、提出的 PM，`jira_request` 填編號。
+- **已經開了 epic**：`jira_epic` 填 epic 編號。還沒開的話先留空，提醒使用者開了之後補上。
+
+依下表補齊，**缺的欄位一次問完**，不要一題一題問：
 
 | 欄位 | 問法 | 不知道時 |
 |------|------|----------|
 | title | 要交付什麼？ | 必填 |
 | type | onboarding／feature／verification／report／ops／other | 自己判斷 |
-| source、requester | 主管還是哪位 AM？ | 必填 |
+| source、requester | 主管還是哪位 PM？ | 必填 |
 | deadline、deadline_type | 什麼時候要？晚了會怎樣？ | 留空，標「待確認」並提醒使用者回去問 |
 | size、confidence | 我建議 <size>，因為 <理由>；團隊做過嗎？ | 用建議值、confidence 填 low |
 | doris_refs | （自己搜尋 DorisDocs，見下方） | 留空 |

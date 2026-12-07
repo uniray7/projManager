@@ -1,0 +1,21 @@
+# 假資料：AI 依 report.py metrics 的輸出撰寫，使用者確認後才產生報表。
+summary: >
+  本週完成 5 張 story，比上週多 2 張，主要是 service account（C-002）的進度。部門甲的 workspace
+  開通已完成 16/18，預計 12/19 交付，比 1/15 的 deadline 早。要注意兩件事：PM 的 BDPPM-42 已經放了
+  26 天還沒人接手；service account 有一張 story 卡了 24 天，原因是還沒跟 Tool Team 對齊 Admin 後台的 API。
+highlights:
+  - 部門甲 workspace 開通（C-001）完成 16/18，剩連線測試，預計 12/19 交付（deadline 1/15）
+  - Service account 申請（C-002）本週完成 3 張，完成 grant／revoke 與權限上限檢查
+  - Kafka topic 自助申請（BDPBase-15）本週完成 2 張
+asks:
+  - 請協助約 Tool Team 主管，本週內對齊 Admin 後台 API（BDPBase-90 已卡 24 天，影響 C-002）
+  - TBD-28（streaming 寫入 raw 的細節）需在 12/14 前決定，否則 Streaming ingestion 無法開工
+  - BDPPM-42 部門戊的 HBase 報表搬遷已放 26 天，需要跟 PM 確認優先順序，排進承諾清單或明確延後
+risks:
+  - BDPBase-15 Kafka topic 自助申請還不在承諾清單，排程沒算到它佔用的產能，其他項目的預估可能偏樂觀
+  - C-008 部門乙試點上線依賴 C-002 與 C-004，悲觀估計 6/24 才完成，會超過 5/31 的 hard deadline
+  - BDPBase-91 Arrow Flight SQL 驗證卡了 16 天，需要實機環境的權限
+next_focus:
+  - 部門甲連線測試與交付
+  - 跟 Tool Team 對齊 API，解開 BDPBase-90
+  - 跟 PM 確認 BDPPM-42、BDPPM-45，並把 BDPBase-15 補進承諾清單

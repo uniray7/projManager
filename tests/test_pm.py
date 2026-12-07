@@ -108,6 +108,13 @@ class ValidateTest(unittest.TestCase):
         self.assertIn("id 重複", text)
         self.assertIn("NOPE", text)
 
+    def test_jira_keys(self):
+        items = [item("X", jira_epic="BDPBase-12"), item("Y", jira_epic="BDPBase-12"),
+                 item("Z", jira_request="not a key")]
+        text = "\n".join(pm.validate(items, TEAM, self.CONFIG)[0])
+        self.assertIn("BDPBase-12 被多個承諾使用", text)
+        self.assertIn("不是 Jira 編號", text)
+
     def test_next_id(self):
         self.assertEqual(pm.next_id([item("C-007"), item("C-012")]), "C-013")
         self.assertEqual(pm.next_id([]), "C-001")

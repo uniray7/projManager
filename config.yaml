@@ -38,3 +38,23 @@ radar:
   lookahead_weeks: 8
   # 預計幾週內開工的項目必須有 owner
   owner_needed_within_weeks: 2
+
+jira:
+  # PM 開 request 的 project（PM board）
+  request_project: BDPPM
+  # 團隊開 epic 與 story 的 project（devops board、daily sync board）
+  team_project: BDPBase
+  # request 與 epic 的 issue link：從 request 看是 "is fulfilled by" epic
+  request_epic_link: is fulfilled by
+
+report:
+  # 報表標題用的產品名稱
+  product_name: OLAP 平台
+  # Jira 網址，用來把 ticket 編號變成連結；留空就不加連結
+  jira_base_url: ""
+  # 趨勢圖往回看幾週
+  history_weeks: 12
+  # 進行中超過幾天算「卡住」
+  aging_days: 10
+  # 帶這些 label 的 ticket 也算計畫外工作（沒掛 epic 的本來就算）
+  unplanned_labels: [unplanned]

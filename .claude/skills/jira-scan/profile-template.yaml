@@ -1,0 +1,94 @@
+# jira/profile.yaml：公司 Jira 的設定，由 /jira-scan 產生。
+# /jira skill 與 scripts/fetch_jira.py 都讀這份設定；Jira 設定改變後重跑 /jira-scan。
+# 不放帳密、token、cookie、人名。
+
+scanned_at: 2026-12-07
+base_url: https://jira.example.internal      # 含 context path，例如 https://host/jira
+server:
+  version: "9.12.2"
+  deployment: Server                          # Server／DataCenter
+
+access:
+  mode: pat                                   # pat／session／csv／ui（見 /jira-scan 步驟 6）
+  rest_with_session: true
+  pat_supported: true
+  pat_allowed_by_policy: 待確認                # 問使用者
+  pat_env_var: JIRA_TOKEN                     # mode 為 pat 時，token 放在這個環境變數
+  csv_export: true
+
+# 團隊流程：PM 在 request project 開 request → 確認細節後在 team project 開 epic → epic 底下拆 story
+projects:
+  request: BDPPM
+  team: BDPBase
+
+request:
+  issue_types: [Request]
+  confirmed_statuses: [Confirmed]             # 代表「已跟 PM 確認細節」的狀態
+  open_jql: 'project = BDPPM AND statusCategory != Done'
+  fields:                                     # request 的期限、提出人等寫在哪裡
+    due_date: duedate
+    requester: reporter
+  notes: ""
+
+# request 與 epic 怎麼連
+request_epic_link:
+  method: issuelink
+  from_request: is fulfilled by               # 從 request 看的連結名稱
+  from_epic: fulfills                         # 從 epic 看的連結名稱（以掃描結果為準）
+  coverage: 80%                               # 抽樣中有連到 epic 的 request 比例（已確認的 request 中）
+
+# story 怎麼掛 epic
+story_epic_link:
+  field: customfield_10008                    # Epic Link 欄位；新版 Jira 可能是 parent
+  coverage: 90%                               # 抽樣中有掛 epic 的 story 比例
+
+issue_types:
+  team: [Epic, Story, Task, Bug]
+  request: [Request]
+
+# 狀態 → 快照的 status_category（todo／in_progress／done）
+# 以 Jira 的 statusCategory 為準：new → todo、indeterminate → in_progress、done → done
+status_category:
+  To Do: todo
+  In Progress: in_progress
+  Done: done
+
+# started：第一次進入 in_progress 類狀態的時間
+started_source: changelog                     # changelog／none
+# resolved：完成時間。workflow 沒設 resolution 時改用 changelog（最後一次進入 done 類狀態）
+resolved_source: resolutiondate               # resolutiondate／changelog
+
+fields:                                       # 用得到的 custom field ID
+  epic_link: customfield_10008
+  story_points: null
+  due_date: duedate
+
+boards:
+  pm:
+    id: 10
+    name: PM board
+    filter_jql: project = BDPPM ORDER BY Rank
+  devops:
+    id: 11
+    name: devops board
+    filter_jql: project = BDPBase AND issuetype = Epic ORDER BY Rank
+  daily_sync:
+    id: 12
+    name: daily sync
+    filter_jql: project = BDPBase AND issuetype != Epic ORDER BY Rank
+    swimlane: epic
+    columns:
+      - {name: To Do, statuses: [To Do]}
+      - {name: Doing, statuses: [In Progress]}
+      - {name: Done, statuses: [Done]}
+
+search:
+  page_size: 200                              # 伺服器實際允許的每頁筆數（server_max_results）
+
+create:                                       # Phase 3：建立 ticket 的必填欄位
+  required_fields:
+    Task: [summary]
+    Bug: [summary]
+
+notes:
+  - 掃描時發現、但不屬於上面欄位的事

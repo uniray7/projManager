@@ -1,0 +1,287 @@
+{#- 週報模板。數字來自 report.py 的 metrics（m），文字來自 AI 寫的 narrative（n）。 -#}
+{%- set kind = "雙週報" if m.span_weeks == 2 else "週報" -%}
+{%- set prev_label = "上期" if m.span_weeks > 1 else "上週" -%}
+{%- macro delta(t, good_when, unit="") -%}
+  {%- if t.previous is not none and t.value is not none -%}
+    {%- set d = t.value - t.previous -%}
+    {%- if d == 0 -%}<div class="delta">與{{ prev_label }}持平</div>
+    {%- else -%}
+      {%- set up = d > 0 -%}
+      {%- set cls = "" if good_when is none else ("good" if (up and good_when == "up") or (not up and good_when == "down") else "bad") -%}
+      <div class="delta {{ cls }}">{{ "▲" if up else "▼" }} {{ (d if up else -d) | round(1) | string | replace(".0", "") }}{{ unit }}（{{ prev_label }} {{ t.previous }}）</div>
+    {%- endif -%}
+  {%- endif -%}
+{%- endmacro -%}
+{%- macro status_badge(key) -%}
+  {%- set v = status_view.get(key, status_view["no_deadline"]) -%}
+  <span class="status status-{{ v[0] }}"><span class="icon" aria-hidden="true">{{ v[1] }}</span>{{ v[2] }}</span>
+{%- endmacro -%}
+{%- macro ticket_key(t) -%}
+  {%- if t.url %}<a class="mono" href="{{ t.url }}" target="_blank" rel="noopener">{{ t.key }}</a>{% else %}<span class="mono">{{ t.key }}</span>{% endif -%}
+{%- endmacro -%}
+{%- macro note_list(items, empty) -%}
+  {%- if items %}<ul class="notes">{% for x in items %}<li>{{ x }}</li>{% endfor %}</ul>
+  {%- else %}<p class="empty">{{ empty }}</p>{% endif -%}
+{%- endmacro -%}
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ m.product_name }} {{ kind }} {{ m.report_id }}</title>
+<style>{{ css | safe }}</style>
+</head>
+<body class="viz-root">
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ kind }}｜{{ m.report_id }}</p>
+    <h1>{{ m.product_name }} {{ kind }}</h1>
+    <p class="sub">{{ m.period.start }} – {{ m.period.end }}</p>
+  </div>
+  <button type="button" id="theme-toggle" aria-pressed="false">深色模式</button>
+</header>
+
+<main>
+  <section class="card summary" aria-label="摘要">
+    {% if n.summary %}<p>{{ n.summary }}</p>{% else %}<p class="empty">（尚未撰寫摘要）</p>{% endif %}
+  </section>
+
+  <section class="tiles" aria-label="本期數字">
+    <div class="card tile">
+      <div class="label">完成</div>
+      <div class="value">{{ m.tiles.completed.value }}<small>張</small></div>
+      {{ delta(m.tiles.completed, "up") }}
+    </div>
+    <div class="card tile">
+      <div class="label">新進</div>
+      <div class="value">{{ m.tiles.created.value }}<small>張</small></div>
+      {{ delta(m.tiles.created, none) }}
+    </div>
+    <div class="card tile">
+      <div class="label">進行中</div>
+      <div class="value">{{ m.tiles.wip.value }}<small>張</small></div>
+      {{ delta(m.tiles.wip, none) }}
+    </div>
+    <div class="card tile">
+      <div class="label">卡住超過 {{ m.settings.aging_days }} 天</div>
+      <div class="value">{{ m.tiles.stuck.value }}<small>張</small></div>
+      {{ delta(m.tiles.stuck, "down") }}
+    </div>
+    <div class="card tile">
+      <div class="label">Cycle time 中位數</div>
+      <div class="value">{{ m.tiles.cycle_p50.value if m.tiles.cycle_p50.value is not none else "—" }}<small>天</small></div>
+      {{ delta(m.tiles.cycle_p50, "down", " 天") }}
+    </div>
+    <div class="card tile">
+      <div class="label">沒掛 epic 的工作</div>
+      <div class="value">{{ m.tiles.unplanned.value }}<small>張</small></div>
+      {{ delta(m.tiles.unplanned, none) }}
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>本期重點</h2>
+      {{ note_list(n.highlights, "（尚未撰寫）") }}
+    </div>
+    <div class="card asks">
+      <h2>需要主管協助</h2>
+      {{ note_list(n.asks, "本期沒有。") }}
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-requests">
+    <h2 id="h-requests">還沒接手的 PM request</h2>
+    <p class="sub">{{ m.jira_projects.request or "PM" }} 上還沒完成、也還沒對應到承諾或 {{ m.jira_projects.team or "團隊" }} epic 的 request。放越久，越可能到交付前才發現。</p>
+    {% if m.untriaged_requests %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Request</th><th>內容</th><th>狀態</th><th>建立日</th><th class="num">已放</th></tr></thead>
+        <tbody>
+        {% for r in m.untriaged_requests %}
+          <tr>
+            <td class="nowrap">{{ ticket_key(r) }}</td>
+            <td>{{ r.summary }}</td>
+            <td class="nowrap">{{ r.status }}</td>
+            <td class="nowrap">{{ r.created or "—" }}</td>
+            <td class="num">{{ r.age_days if r.age_days is not none else "—" }} 天</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="empty">沒有，每個 request 都已經接手。</p>{% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="h-commitments">
+    <div class="card-head">
+      <div>
+        <h2 id="h-commitments">承諾進度</h2>
+        <p class="sub">依優先順序排列，一個承諾對應一個 epic。Ticket 進度＝epic 底下 story 的完成數；預計完成由排程模擬算出，滑過可看悲觀估計；點一列可篩選下方的 ticket。</p>
+      </div>
+    </div>
+    {% if m.commitments %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>ID</th><th>項目</th><th>Deadline</th><th>預計完成</th><th>狀態</th><th>Ticket 進度</th><th class="num">本期完成</th>
+        </tr></thead>
+        <tbody>
+        {% for c in m.commitments %}
+          <tr class="clickable" data-commitment="{{ c.id }}" tabindex="0">
+            <td class="mono nowrap">{{ c.id }}</td>
+            <td>{{ c.title }}</td>
+            <td class="nowrap">{{ c.deadline or "—" }}{% if c.deadline %}<span class="tag">{{ c.deadline_type or "?" }}</span>{% endif %}</td>
+            <td class="nowrap" title="悲觀估計：{{ c.finish_pessimistic or '—' }}">{{ c.finish_expected or "—" }}</td>
+            <td>{{ status_badge(c.status) }}</td>
+            <td>
+              {% if c.tickets_total %}
+              {% set pct = (100 * c.tickets_done / c.tickets_total) | round | int %}
+              <div class="progress" aria-label="{{ c.tickets_done }} / {{ c.tickets_total }} 張完成">
+                <div class="meter"><span style="width: {{ pct }}%"></span></div>
+                <span class="count">{{ c.tickets_done }}/{{ c.tickets_total }}</span>
+              </div>
+              {% else %}<span class="sub">尚無 ticket</span>{% endif %}
+            </td>
+            <td class="num">{{ c.done_in_period }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="empty">承諾清單是空的。</p>{% endif %}
+    {% if m.unmapped_epics %}
+    <p class="sub">⚠️ 這些 epic 在 Jira 上有進展，但承諾清單裡沒有，排程模擬不會算到它們：
+      {%- for e in m.unmapped_epics %}{{ ticket_key(e) }} {{ e.summary }}（進行中 {{ e.open }}、本期完成 {{ e.done_in_period }}）{{ "、" if not loop.last }}{% endfor %}
+    </p>
+    {% endif %}
+  </section>
+
+  <section class="grid-2">
+    <figure class="card" id="chart-throughput">
+      <figcaption>
+        <h2>每週完成與新進</h2>
+        <p class="sub">近 {{ m.settings.history_weeks }} 週。新進持續多於完成，代表待辦在累積。</p>
+      </figcaption>
+      <div class="legend" aria-hidden="true">
+        <span><span class="key s1-bg"></span>完成</span>
+        <span><span class="key s2-bg"></span>新進</span>
+      </div>
+      <div class="plot" role="img" aria-label="每週完成與新進的 ticket 數，近 {{ m.settings.history_weeks }} 週"></div>
+      <button type="button" class="table-toggle" aria-expanded="false">顯示表格</button>
+      <div class="table-wrap chart-table" hidden>
+        <table>
+          <thead><tr><th>週</th><th>起始日</th><th class="num">完成</th><th class="num">新進</th></tr></thead>
+          <tbody>{% for h in m.history %}<tr><td class="mono">{{ h.week }}</td><td>{{ h.start }}</td><td class="num">{{ h.completed }}</td><td class="num">{{ h.created }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </figure>
+
+    <figure class="card" id="chart-cycle">
+      <figcaption>
+        <h2>Cycle time（開始到完成的天數）</h2>
+        <p class="sub">近 {{ m.settings.history_weeks }} 週完成的 ticket，每點一張。85% 的 ticket 在 {{ m.cycle_reference.p85 if m.cycle_reference.p85 is not none else "—" }} 天內完成。</p>
+      </figcaption>
+      <div class="plot" role="img" aria-label="近 {{ m.settings.history_weeks }} 週完成 ticket 的 cycle time 散布圖"></div>
+      <button type="button" class="table-toggle" aria-expanded="false">顯示表格</button>
+      <div class="table-wrap chart-table" hidden>
+        <table>
+          <thead><tr><th>Ticket</th><th>內容</th><th>完成日</th><th class="num">天數</th></tr></thead>
+          <tbody>{% for p in m.cycle_scatter | sort(attribute="resolved", reverse=true) %}<tr><td class="mono">{{ p.key }}</td><td>{{ p.summary }}</td><td class="nowrap">{{ p.resolved[:10] }}</td><td class="num">{{ p.cycle_days }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </figure>
+  </section>
+
+  <section class="card" id="tickets" aria-labelledby="h-tickets">
+    <h2 id="h-tickets">本期完成的 ticket</h2>
+    <div class="filters">
+      <label>承諾
+        <select id="f-commitment">
+          <option value="">全部</option>
+          {% for c in m.commitments if c.done_in_period %}<option value="{{ c.id }}">{{ c.id }} {{ c.title }}</option>{% endfor %}
+          <option value="__none">未對應承諾</option>
+          <option value="__unplanned">計畫外（沒掛 epic）</option>
+        </select>
+      </label>
+      <input type="search" id="f-search" placeholder="搜尋編號或內容" aria-label="搜尋 ticket">
+      <span class="count" id="f-count"></span>
+    </div>
+    {% if m.completed %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ticket</th><th>內容</th><th>承諾</th><th>完成日</th><th class="num">Cycle time</th></tr></thead>
+        <tbody id="ticket-rows">
+        {% for t in m.completed %}
+          <tr data-commitment="{{ t.commitment or '__none' }}" data-unplanned="{{ 'true' if t.unplanned else 'false' }}">
+            <td class="nowrap">{{ ticket_key(t) }}</td>
+            <td>{{ t.summary }}{% if t.type == "Bug" %}<span class="tag">Bug</span>{% endif %}{% if t.unplanned %}<span class="tag">計畫外</span>{% endif %}</td>
+            <td class="nowrap">{% if t.commitment %}<span class="mono" title="{{ t.commitment_title }}">{{ t.commitment }}</span>{% elif t.epic %}<span class="mono sub" title="epic 不在承諾清單">{{ t.epic }}</span>{% else %}<span class="sub">—</span>{% endif %}</td>
+            <td class="nowrap">{{ t.resolved }}</td>
+            <td class="num">{{ t.cycle_days if t.cycle_days is not none else "—" }} 天</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="empty">本期沒有完成的 ticket。</p>{% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="h-stuck">
+    <h2 id="h-stuck">卡住的 ticket</h2>
+    <p class="sub">進行中超過 {{ m.settings.aging_days }} 天。卡住通常代表被擋住、範圍太大，或需要有人幫忙。</p>
+    {% if m.stuck %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ticket</th><th>內容</th><th>承諾</th><th class="num">已進行</th></tr></thead>
+        <tbody>
+        {% for t in m.stuck %}
+          <tr>
+            <td class="nowrap">{{ ticket_key(t) }}</td>
+            <td>{{ t.summary }}</td>
+            <td class="nowrap">{% if t.commitment %}<span class="mono" title="{{ t.commitment_title }}">{{ t.commitment }}</span>{% elif t.epic %}<span class="mono sub" title="epic 不在承諾清單">{{ t.epic }}</span>{% else %}<span class="sub">—</span>{% endif %}</td>
+            <td class="num">{{ t.age_days }} 天</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="empty">沒有卡住的 ticket。</p>{% endif %}
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>風險</h2>
+      {{ note_list(n.risks, "本期沒有。") }}
+    </div>
+    <div class="card">
+      <h2>{{ "下期" if m.span_weeks > 1 else "下週" }}重點</h2>
+      {{ note_list(n.next_focus, "（尚未撰寫）") }}
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>本期決策</h2>
+      {% if m.decisions_made %}
+      <ul class="notes">{% for d in m.decisions_made %}<li><strong>{{ d.topic }}</strong>：{{ d.decision }}{% if d.tradeoff and d.tradeoff != "—" %}（代價：{{ d.tradeoff }}）{% endif %}<span class="sub">　{{ d.date }}，{{ d.decided_by }}</span></li>{% endfor %}</ul>
+      {% else %}<p class="empty">本期沒有新的取捨決策。</p>{% endif %}
+    </div>
+    <div class="card">
+      <h2>等待中的決策</h2>
+      {% if m.decisions_pending %}
+      <ul class="notes">{% for d in m.decisions_pending %}<li><strong>{{ d.needs | join("、") }}</strong>：最晚 {{ d.by }} 前決定，否則 {{ d.id }} {{ d.title }} 會延後</li>{% endfor %}</ul>
+      {% else %}<p class="empty">沒有。</p>{% endif %}
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>資料來源：Jira 快照（{{ m.snapshot.source }}，{{ m.snapshot.fetched_at }}，{{ m.snapshot.issues }} 張 ticket）。數字只計 {{ m.jira_projects.team or "團隊 project" }} 的 story、task、bug（不含 epic）；ticket 以所屬 epic 對應到承諾。報表只呈現團隊層級的數據。</p>
+  <p>Cycle time＝ticket 第一次進入進行中到完成的天數（含週末）。「預計完成」依承諾清單的優先順序與團隊產能模擬，是預估、不是承諾。</p>
+</footer>
+
+<script type="application/json" id="report-data">{{ data_json | safe }}</script>
+<script>{{ js | safe }}</script>
+</body>
+</html>

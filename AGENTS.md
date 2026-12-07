@@ -9,8 +9,11 @@
 2. 急件進來時沒說出哪些項目會延期，主管以為還塞得下 → **impact** 讓取捨被看見
 3. 沒有基準時程，什麼都是急件 → **roadmap** 跟主管對齊
 4. 承諾散落各處 → **commit-add** 一交代就記下來
+5. 讓團隊與管理層看到做了什麼 → **report** 週報／雙週報 HTML（之後延伸到月報、季報、年報）
 
 ## 原則
+
+0. **Jira 一律先讀後寫**：讀取可以直接做；任何寫入（建立、修改、轉換狀態、留言）都要使用者逐筆確認。登入由使用者自己完成，AI 不碰帳密。
 
 1. **數字由程式算**：日期、延後天數、產能一律用 `scripts/pm.py` 計算，AI 負責解讀、建議與撰寫，不自己推算日期。
 2. **不產生個人層級的績效數據**：使用者明確決定不要。`team.yaml` 的資料只用來算產能與建議分派。
@@ -29,10 +32,13 @@
 
 | 指令 | 用途 | 檔案 |
 |------|------|------|
-| `/commit-add` | 主管或 AM 交代新事情時記錄下來 | `.claude/skills/commit-add/SKILL.md` |
+| `/commit-add` | 主管或 PM 交代新事情時記錄下來 | `.claude/skills/commit-add/SKILL.md` |
 | `/impact` | 急件取捨簡報 | `.claude/skills/impact/SKILL.md` |
 | `/radar` | 每週一風險掃描 | `.claude/skills/radar/SKILL.md` |
 | `/roadmap` | 季度時程草稿，給主管對齊 | `.claude/skills/roadmap/SKILL.md` |
+| `/report` | 週報／雙週報 HTML | `.claude/skills/report/SKILL.md` |
+| `/jira-scan` | 唯讀掃描公司 Jira 現況，產生 `jira/profile.yaml` 與 `/jira` skill | `.claude/skills/jira-scan/SKILL.md` |
+| `/jira` | 操作公司 Jira（由 `/jira-scan` 產生，掃描前不存在） | `.claude/skills/jira/SKILL.md` |
 
 工具不支援 skill 自動載入時，使用者輸入上述指令，就直接讀對應的 `SKILL.md` 照著做。
 
@@ -45,6 +51,8 @@ python scripts/pm.py radar                 # 風險掃描
 python scripts/pm.py impact --title T --size M --confidence low [--deadline D] [--at N | --before ID | --after ID]
 python scripts/pm.py next-id               # 下一個 commitment ID
 # 共用參數：--data-dir examples/demo（用假資料測試）、--today YYYY-MM-DD、--json
+python scripts/report.py metrics [--week 2026-W49] [--span 2]   # 週報指標 JSON
+python scripts/report.py render  [--week 2026-W49] [--span 2]   # 產生 HTML
 python -m unittest discover -s tests       # 測試
 ```
 
@@ -59,7 +67,7 @@ python -m unittest discover -s tests       # 測試
 | `id` | ✓ | `C-NNN`，用 `pm.py next-id` 取得 |
 | `title` | ✓ | 要交付什麼 |
 | `type` | | onboarding／feature／verification／report／ops／other |
-| `source`、`requester` | | manager／account_manager／self；提出人 |
+| `source`、`requester` | | manager（主管）／pm（PM，也就是 account manager）／self（團隊自己規劃）；提出人 |
 | `requested_on` | | 交代的日期 |
 | `deadline`、`deadline_type` | | 日期；hard（晚了有實質後果）／soft／none |
 | `size` | ✓ | S／M／L／XL，對應人週見 `config.yaml` |
@@ -73,7 +81,8 @@ python -m unittest discover -s tests       # 測試
 | `needs_decision` | | 開工前需要的決策（DorisDocs TBD 或 RFC） |
 | `blocked_by` | | status 為 blocked 時，被什麼擋住 |
 | `doris_refs` | | DorisDocs 的 TBD 或文件路徑（相對 `docs/internal/` 或 `docs/`） |
-| `jira` | | Jira ticket 編號（Phase 2） |
+| `jira_request` | | PM 在 BDPPM 開的 request 編號，例如 `BDPPM-45` |
+| `jira_epic` | | 團隊在 BDPBase 開的 epic 編號，例如 `BDPBase-123`；報表用它把 story 對應回承諾 |
 | `notes` | | 備註 |
 
 ### `data/team.yaml`
@@ -83,6 +92,65 @@ python -m unittest discover -s tests       # 測試
 ### `data/decisions.md`
 
 取捨與時程的決議紀錄，格式見檔案開頭。
+
+### 團隊的 Jira 流程
+
+| Board | Project | 內容 |
+|-------|---------|------|
+| PM board | `BDPPM` | PM 開的 request |
+| devops board | `BDPBase` | 跟 PM 確認 request 細節後，為它開一個 epic |
+| daily sync board | `BDPBase` | 以 epic 為 swimlane，每天看 epic 底下 story 的進度 |
+
+對應到 projManager：
+- **一個承諾＝一張 request＋一個 epic**，記在 `jira_request`、`jira_epic`。Jira 上用 issue link 連結：request **is fulfilled by** epic。承諾可以先只有 request（還在跟 PM 確認），開了 epic 再補上。
+- **承諾的進度＝epic 底下 story 的完成數**。
+- **沒掛 epic 的 story＝計畫外工作**（維運、支援、插件）。也可以掛 `unplanned` label。
+- **開著、卻沒有承諾也沒有 epic 的 request＝還沒接手**，週報會列出來，並標示放了幾天。
+- 沒有 epic 時，ticket 上的 `C-NNN` label 也能對應到承諾（備案）。
+- project key 設定在 `config.yaml` 的 `jira`。
+
+### Jira 快照格式（`data/snapshots/<YYYY-Www>.json`）
+
+Phase 2 的 `scripts/fetch_jira.py` 要輸出這個格式；`report.py` 只認這個格式，不直接碰 Jira。
+
+```json
+{
+  "schema_version": 1,
+  "source": "jira",
+  "fetched_at": "2026-12-07T08:00",
+  "issues": [
+    {
+      "key": "BDPBase-123",
+      "project": "BDPBase",
+      "summary": "標題",
+      "type": "Story",
+      "status": "In Progress",
+      "status_category": "in_progress",
+      "epic": "BDPBase-100",
+      "links": ["BDPPM-45"],
+      "labels": [],
+      "created": "2026-11-20T09:00",
+      "started": "2026-11-21T10:00",
+      "resolved": null
+    }
+  ]
+}
+```
+
+- 快照要包含：BDPBase 的 epic 與 story、BDPPM 的 request。
+- `type`：epic 一定要是 `Epic`，報表靠它區分 epic 與 story。
+- `epic`：story 所屬的 epic 編號（Epic Link 或 parent）；epic 本身與沒掛 epic 的填 `null`。
+- `links`：只放 request 與 epic 之間的「is fulfilled by／fulfills」連結對方的編號（request 填 epic、epic 填 request）。其他種類的連結不要放，否則「還沒接手的 request」會誤判。
+- `status_category`：`todo`／`in_progress`／`done`（對應 Jira 的 statusCategory）。
+- `started`：第一次進入 in_progress 類狀態的時間，從 changelog 取得；拿不到就填 `null`（該 ticket 不計 cycle time）。
+- `resolved`：完成時間；未完成為 `null`。
+- 時間用 ISO 8601；`+0800`、`Z`、毫秒都可以，計算時會去掉時區。
+- **不放 assignee**：報表只呈現團隊層級的數據。
+- 快照要包含近幾個月**已完成**的 ticket，趨勢圖才算得出來（`history_weeks` 預設 12 週）。
+
+### 報表敘述（`data/narratives/<report_id>.yaml`）
+
+AI 依 `report.py metrics` 撰寫、使用者確認；欄位：`summary`、`highlights`、`asks`、`risks`、`next_focus`。格式見 `/report` skill。月報、季報會彙整這些檔案。
 
 ## 排程模型（`pm.py` 怎麼算）
 
@@ -95,6 +163,6 @@ python -m unittest discover -s tests       # 測試
 
 ## Phase 規劃
 
-- **Phase 1（現在）**：承諾清單、排程模擬、radar、impact、roadmap。
-- **Phase 2**：週報／月報／季報／年報 HTML（團隊層級；圖表 library 放在 repo 內，離線可看）、Jira 快照（`scripts/fetch_jira`，輸出固定 schema 的 JSON）。
+- **Phase 1（現在）**：承諾清單、排程模擬、radar、impact、roadmap；**Jira 現況掃描**（`/jira-scan`，唯讀，用瀏覽器 MCP），產生 `jira/profile.yaml` 與專屬的 `/jira` skill。
+- **Phase 2**：週報／雙週報 HTML（完成：`scripts/report.py`、`templates/`，圖表為原生 SVG，不依賴外部套件、離線可看）；月報／季報／年報；Jira 快照（`scripts/fetch_jira.py`，輸出上方的快照格式）。
 - **Phase 3**：從 ticket 草稿建立 Jira ticket（使用者確認後才建）。

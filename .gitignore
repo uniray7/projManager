@@ -3,3 +3,11 @@ __pycache__/
 .venv/
 venv/
 .DS_Store
+examples/demo/reports/
+
+# 瀏覽器設定檔含 Jira 的 session cookie，絕對不能進 git
+.browser-profile/
+# 各自的 OpenCode 設定（從 opencode.example.json 複製）
+opencode.json
+# token 等祕密
+.env

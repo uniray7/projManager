@@ -19,6 +19,7 @@ import copy
 import datetime as dt
 import json
 import math
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -29,12 +30,13 @@ ROOT = Path(__file__).resolve().parent.parent
 
 ENUMS = {
     "type": {"onboarding", "feature", "verification", "report", "ops", "other"},
-    "source": {"manager", "account_manager", "self"},
+    "source": {"manager", "pm", "self"},
     "deadline_type": {"hard", "soft", "none"},
     "confidence": {"high", "medium", "low"},
     "status": {"proposed", "planned", "in_progress", "blocked", "done", "dropped"},
 }
 ACTIVE = {"proposed", "planned", "in_progress", "blocked"}
+JIRA_KEY_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*-\d+$")
 STATUS_LABEL = {
     "ok": "正常",
     "at_risk": "有風險",
@@ -97,12 +99,20 @@ def validate(items: list[dict], team: dict, config: dict) -> tuple[list[str], li
         for dep in it.get("depends_on") or []:
             if dep not in ids:
                 errors.append(f"{where}：depends_on 指向不存在的 {dep}")
+        for key in ("jira_epic", "jira_request"):
+            val = it.get(key)
+            if val is not None and not JIRA_KEY_RE.match(str(val)):
+                errors.append(f"{where}：{key}={val!r} 不是 Jira 編號（例如 BDPBase-123）")
         if it.get("deadline") and not it.get("deadline_type"):
             warnings.append(f"{where}：有 deadline 但沒標 deadline_type（hard／soft）")
         if it.get("status") == "in_progress" and not it.get("owners"):
             warnings.append(f"{where}：進行中但沒有 owner")
         if it.get("status") == "blocked" and not (it.get("blocked_by") or it.get("needs_decision")):
             warnings.append(f"{where}：blocked 但沒寫被什麼擋住（blocked_by）")
+    for key in ("jira_epic", "jira_request"):
+        vals = [it.get(key) for it in items if it.get(key)]
+        for dup in sorted({v for v in vals if vals.count(v) > 1}):
+            errors.append(f"{key} {dup} 被多個承諾使用")
     names = [m.get("name") for m in team.get("members") or []]
     if len(names) != len(set(names)):
         errors.append("team.yaml：成員名稱重複")

@@ -12,12 +12,13 @@ items:
     confidence: high
     owners: []
     status: planned
+    jira_request: BDPPM-40
 
   - id: C-001
     title: 部門甲開通 workspace
     type: onboarding
-    source: account_manager
-    requester: AM 甲
+    source: pm
+    requester: PM 甲
     requested_on: 2026-11-10
     deadline: 2027-01-15
     deadline_type: hard
@@ -26,6 +27,8 @@ items:
     remaining_weeks: 2
     owners: [成員A]
     status: in_progress
+    jira_request: BDPPM-31
+    jira_epic: BDPBase-11
 
   - id: C-002
     title: Service account 申請（平台代操作版）
@@ -39,6 +42,7 @@ items:
     confidence: low
     owners: [成員B, 成員C]
     status: planned
+    jira_epic: BDPBase-12
     doris_refs: [TBD-24, prd/authentication-and-authorization.md]
 
   - id: C-003
@@ -49,6 +53,7 @@ items:
     confidence: high
     owners: [成員D]
     status: planned
+    jira_epic: BDPBase-13
     doris_refs: [TBD-11, TBD-38, TBD-41]
 
   - id: C-004
@@ -90,8 +95,8 @@ items:
   - id: C-008
     title: 部門乙 managed 試點上線
     type: onboarding
-    source: account_manager
-    requester: AM 乙
+    source: pm
+    requester: PM 乙
     requested_on: 2026-11-20
     deadline: 2027-05-31
     deadline_type: hard
@@ -99,6 +104,7 @@ items:
     confidence: low
     owners: []
     status: planned
+    jira_request: BDPPM-38
     depends_on: [C-002, C-004]
 
   - id: C-009
@@ -109,3 +115,4 @@ items:
     confidence: high
     owners: [成員E]
     status: done
+    jira_epic: BDPBase-19
